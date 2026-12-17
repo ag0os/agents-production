@@ -28,22 +28,22 @@ export async function indexMovieData() {
   // Index each movie
   for (const movie of records) {
     spinner.text = `Indexing movie: ${movie.Title}`
-    const text = `${movie.Title}. ${movie.Genre}. ${movie.Description}`
+    const text = `title:${movie.Title}. genre:${movie.Genre}. description:${movie.Description}. year:${movie.Year}`
 
     try {
       await index.upsert({
-        id: movie.Title, // Using Rank as unique ID
+        id: `${movie.Title}_${movie.Year}`, // Unique ID
         data: text, // Text will be automatically embedded
         metadata: {
           title: movie.Title,
-          year: movie.Year,
+          year: Number(movie.Year),
           genre: movie.Genre,
           director: movie.Director,
           actors: movie.Actors,
-          rating: movie.Rating,
-          votes: movie.Votes,
-          revenue: movie.Revenue,
-          metascore: movie.Metascore,
+          rating: Number(movie.Rating),
+          votes: Number(movie.Votes),
+          revenue: parseFloat(movie['Revenue (Millions)']),
+          metascore: Number(movie.Metascore),
         },
       })
     } catch (error) {
